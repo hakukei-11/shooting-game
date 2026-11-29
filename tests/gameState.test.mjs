@@ -38,3 +38,22 @@ test('collision resets position, grants invulnerability and ends at zero lives',
   const score = game.score; game.update(1, 0, 0); assert.equal(game.score, score);
   game.title(); game.start(); assert.equal(game.lives, 3); assert.equal(game.score, 0); assert.equal(game.enemies.length, 0);
 });
+
+test('collision uses the inner 80 percent of player and enemy rectangles', () => {
+  const game = new GameSession(); game.start();
+  game.bullets = [{ x: 300, y: 200, w: 16, h: 6 }];
+  game.enemies = [{ x: 316, y: 190, w: 40, h: 32 }];
+  game.update(0, 0, 0); assert.equal(game.score, 0); assert.equal(game.enemies.length, 1);
+  game.bullets[0].x = 305; game.update(0, 0, 0); assert.equal(game.score, 100);
+  game.enemies = [{ x: game.player.x + 45, y: game.player.y, w: 40, h: 32 }];
+  game.update(0, 0, 0); assert.equal(game.lives, 3);
+  game.enemies[0].x -= 8; game.update(0, 0, 0); assert.equal(game.lives, 2);
+});
+
+test('spawn limits prevent more than 50 bullets and 30 enemies', () => {
+  const game = new GameSession(); game.start();
+  game.bullets = Array.from({ length: 50 }, () => ({ x: 0, y: 100, w: 16, h: 6 }));
+  game.enemies = Array.from({ length: 30 }, () => ({ x: 700, y: 300, w: 40, h: 32 }));
+  game.update(.2, 0, 0); assert.equal(game.bullets.length, 50);
+  game.update(1.8, 0, 0); assert.equal(game.enemies.length, 30);
+});
